@@ -1,0 +1,119 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// نموذج المستخدم
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String
+  password  String
+  role      Role      @default(USER)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  sales     Sale[]
+}
+
+// نموذج المنتج
+model Product {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  sku         String    @unique
+  price       Float
+  costPrice   Float
+  quantity    Int
+  minQuantity Int       @default(0)
+  barcode     String?   @unique
+  category    Category  @relation(fields: [categoryId], references: [id])
+  categoryId  String
+  saleItems   SaleItem[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// نموذج الفئة
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// نموذج العميل
+model Customer {
+  id                  String               @id @default(cuid())
+  name                String
+  phone               String?              @unique
+  email               String?              @unique
+  address             String?
+  loyaltyPoints       Int                  @default(0)
+  sales               Sale[]
+  loyaltyTransactions LoyaltyTransaction[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+}
+
+// نموذج المبيعات
+model Sale {
+  id                 String                @id @default(cuid())
+  number             String                @unique
+  date               DateTime              @default(now())
+  total              Float
+  tax                Float
+  discount           Float                 @default(0)
+  items              SaleItem[]
+  customer           Customer?             @relation(fields: [customerId], references: [id])
+  customerId         String?
+  user               User                  @relation(fields: [userId], references: [id])
+  userId             String
+  loyaltyTransaction LoyaltyTransaction?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+}
+
+// نموذج عناصر المبيعات
+model SaleItem {
+  id        String   @id @default(cuid())
+  quantity  Int
+  price     Float
+  sale      Sale     @relation(fields: [saleId], references: [id])
+  saleId    String
+  product   Product  @relation(fields: [productId], references: [id])
+  productId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// تعريف الأدوار
+enum Role {
+  ADMIN
+  MANAGER
+  USER
+}
+
+// نموذج حركات نقاط الولاء
+model LoyaltyTransaction {
+  id         String                 @id @default(cuid())
+  points     Int
+  type       LoyaltyTransactionType
+  customer   Customer               @relation(fields: [customerId], references: [id])
+  customerId String
+  sale       Sale?                  @relation(fields: [saleId], references: [id])
+  saleId     String?                @unique // A sale can have at most one loyalty transaction
+  createdAt  DateTime               @default(now())
+}
+
+enum LoyaltyTransactionType {
+  EARN
+  SPEND
+}

@@ -1,0 +1,16 @@
+{
+  "preset": "ts-jest",
+  "testEnvironment": "node",
+  "moduleNameMapper": {
+    "^@/(.*)$": "<rootDir>/src/$1",
+    "^next/(.*)$": "<rootDir>/__mocks__/next/$1"
+  },
+  "setupFilesAfterEnv": ["<rootDir>/jest.setup.ts"],
+  "moduleDirectories": ["node_modules", "<rootDir>"],
+  "transform": {
+    "^.+\\.(ts|tsx)$": ["ts-jest", {
+      "tsconfig": "tsconfig.json"
+    }]
+  },
+  "testMatch": ["**/__tests__/**/*.test.(ts|tsx)"]
+}
